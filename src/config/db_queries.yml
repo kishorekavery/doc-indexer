@@ -1,0 +1,14 @@
+db:
+  insert:
+  
+    pdf:
+      query: |
+        INSERT INTO {schema}.{table_name}
+        (doc_id, doc_name, text, image_path, page_number, embedding, chunk_number)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
+
+    text:
+      query: |
+        INSERT INTO {schema}.{table_name}
+        (doc_id, doc_name, text, embedding, chunk_number)
+        VALUES ($1, $2, $3, $4, $5)
