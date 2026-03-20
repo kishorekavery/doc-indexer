@@ -13,8 +13,8 @@ DB_NAME = os.getenv("DB_NAME")
 
 # AWS Configurations
 AWS_REGION = os.getenv("AWS_REGION")
-AWS_ACCESS_KEY=os.getenv("AWS_ACCESS_KEY")
-AWS_SECRET_KEY=os.getenv("AWS_SECRET_KEY")
+AWS_ACCESS_KEY=os.getenv("AWS_ACCESS_KEY_ID") or os.getenv("AWS_ACCESS_KEY")
+AWS_SECRET_KEY=os.getenv("AWS_SECRET_ACCESS_KEY") or os.getenv("AWS_SECRET_KEY")
 AWS_S3_REGION = os.getenv("AWS_S3_REGION")
 
 #Model Configurations

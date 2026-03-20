@@ -12,6 +12,14 @@ htmlcov/
 *.log
 logs/
 
+#notebooks
+*.ipynb
+*.zip
+
+#path 
+/src/notebooks/*
+
+
 # Virtual environments
 .venv
 .venv/

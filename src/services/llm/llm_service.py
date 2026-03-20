@@ -154,12 +154,13 @@ class LLMService:
     def bedrock_client(self):
         """Lazy-init Bedrock client."""
         if not self._bedrock_client:
-            self._bedrock_client = boto3.client(
-                "bedrock-runtime",
+            session = boto3.Session(
                 aws_access_key_id=AWS_ACCESS_KEY,
                 aws_secret_access_key=AWS_SECRET_KEY,
-                region_name=AWS_REGION
+                region_name=AWS_REGION,
+                aws_session_token=None # Explicitly no token
             )
+            self._bedrock_client = session.client("bedrock-runtime")
         return self._bedrock_client
 
     #bedrock_embedding

@@ -1,23 +1,31 @@
+# ─────────────────────────────────────────────
+# doc_indexer  —  port 8003
+# ─────────────────────────────────────────────
 FROM python:3.12-slim
 
 WORKDIR /app
 
-# Install uv
+# ── 1. Trust corporate proxy CA (maintwiz.org) ──────────────────────────────
+# Only needed when building behind an intercepting proxy (e.g. on the EC2).
+# When building locally on Mac with direct internet, leave these commented out.
+# COPY maintwiz-ca.crt /usr/local/share/ca-certificates/maintwiz-ca.crt
+# RUN update-ca-certificates
+
+# ── 2. Install uv ────────────────────────────────────────────────────────────
 RUN pip install --no-cache-dir uv
 
-# Copy dependency files first
+# ── 3. Install Python dependencies via uv ───────────────────────────────────
 COPY pyproject.toml uv.lock ./
-
-# Install dependencies
+ENV UV_HTTP_TIMEOUT=300
 RUN uv sync --frozen
 
-# Copy application code
+
+# ── 5. Copy application source ───────────────────────────────────────────────
 COPY . .
 
-# Set PYTHONPATH to include src
+# ── 6. Runtime environment ───────────────────────────────────────────────────
 ENV PYTHONPATH=/app/src
 
 EXPOSE 8003
 
 CMD ["uv", "run", "uvicorn", "web.ui:app", "--host", "0.0.0.0", "--port", "8003"]
-

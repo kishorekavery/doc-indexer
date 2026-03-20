@@ -6,8 +6,7 @@ sys.path.append(str(master_path))
 from config.log import get_logger
 from services.llm.s3_utils import s3client
 from services.ingestion.manager import save_pdf_to_postgres, save_txt_to_postgres
-from services.ingestion.parser_standard import txt_handler
-from services.ingestion.parser_smart import smart_parse_s3
+from services.ingestion.parser_standard import txt_handler, process_local_pdf
 import asyncio
 import functools
 
@@ -19,7 +18,6 @@ S3_MASTER_PREFIX = "apollo/"
 S3_PREFIX_INPUT = f"{S3_MASTER_PREFIX}pdf_manuals/"
 S3_PREFIX_OUTPUT = f"{S3_MASTER_PREFIX}text_and_image_chunks/"
 S3_PREFIX_PROCESSED = f"{S3_MASTER_PREFIX}processed_pdfs/"
-TEMP_OUTPUT_FOLDER = "/tmp/docling_output"
 
 SUPPORTED = [".pdf", ".txt", ".docx"]
 
@@ -44,22 +42,23 @@ async def load_single_doc(filename: str, local_path: str, db_name: str, progress
 
         # PDF PROCESSING
         if file_ext == ".pdf":
-            progress_callback(filename, 10, "Parsing PDF...")
+            progress_callback(filename, 10, "Parsing PDF with Docling VLM...")
 
             loop = asyncio.get_running_loop()
 
             def file_specific_progress(p, m):
                 progress_callback(filename, p, m)
 
+            # We now use the standard parser on the local path directly 
+            # before it gets deleted, avoiding an unnecessary S3 download.
             parsed_pdf_data = await loop.run_in_executor(
                 None,
                 functools.partial(
-                    smart_parse_s3,
+                    process_local_pdf,
+                    local_pdf_path=local_path,
                     s3_bucket=S3_BUCKET,
-                    s3_pdf_key=s3_key,
                     s3_output_prefix=doc_output_key,
-                    temp_output_folder=TEMP_OUTPUT_FOLDER,
-                    progress_callback=file_specific_progress
+                    doc_name=filename
                 )
             )
 
