@@ -1,20 +1,40 @@
 db:
   insert:
-  
-    pdf:
-      query: |
-        INSERT INTO {schema}.{table_name}
-        (doc_id, doc_name, text, json_table, image_path, page_number, embedding, chunk_number, section_id, content_type, topic_keywords)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 
-    text:
+    # ── Plain-text chunks ──────────────────────────────────────────
+    text_chunk:
       query: |
-        INSERT INTO {schema}.{table_name}
-        (doc_id, doc_name, text, json_table, embedding, chunk_number)
-        VALUES ($1, $2, $3, $4, $5, $6)
+        INSERT INTO {schema}.text_chunks
+        (doc_id, doc_name, page_number, chunk_number, section_id,
+         topic_keywords, text, parent_id, parent_text, embedding)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 
+    # ── Table chunks ───────────────────────────────────────────────
+    table_chunk:
+      query: |
+        INSERT INTO {schema}.table_chunks
+        (doc_id, doc_name, page_number, chunk_number, section_id,
+         topic_keywords, markdown_text, json_data, embedding)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+
+    # ── Image / picture chunks ─────────────────────────────────────
+    image_chunk:
+      query: |
+        INSERT INTO {schema}.image_chunks
+        (doc_id, doc_name, page_number, chunk_number, section_id,
+         topic_keywords, caption, image_s3_path, embedding)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+
+    # ── Section-level summary embeddings ──────────────────────────
     pdf_section:
       query: |
         INSERT INTO {schema}.pdf_sections
         (section_id, doc_id, embedding, metadata)
         VALUES ($1, $2, $3, $4)
+
+    # ── Plain .txt file chunks (routed to text_chunks) ─────────────
+    txt_chunk:
+      query: |
+        INSERT INTO {schema}.text_chunks
+        (doc_id, doc_name, chunk_number, text, embedding)
+        VALUES ($1, $2, $3, $4, $5)
