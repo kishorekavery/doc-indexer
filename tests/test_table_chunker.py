@@ -151,7 +151,10 @@ class TestTableChunkerIntegration:
         if pdf_path is None:
             pytest.skip("No sample PDFs found on disk; skipping integration tests.")
         print(f"\n📄 Loaded PDF: {pdf_path}")
-        return get_docling_document(pdf_path)
+        from unittest.mock import patch
+        with patch('docling.models.picture_description_api_model.api_image_request') as mock_api:
+            mock_api.return_value = "Mocked image description"
+            return get_docling_document(pdf_path)
 
     def test_docling_document_loads(self, docling_doc):
         """Docling must return a non-None document object."""
