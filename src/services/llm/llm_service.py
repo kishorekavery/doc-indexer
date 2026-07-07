@@ -244,7 +244,7 @@ class LLMService:
     #         self.logger.error(traceback.format_exc())
     #         return None
 
-    def bedrock_invoke(self, prompt: str, image_path : Optional[str] = None):
+    def bedrock_invoke(self, prompt: str, image_path : Optional[str] = None, model_name: Optional[str] = None):
         try:
             content = [{"text": prompt}]
             if image_path:
@@ -256,7 +256,7 @@ class LLMService:
             inference_config = {"maxTokens": 4096, "temperature": 0.9, "topP": 0.1}
 
             response = self.bedrock_client().converse(
-                modelId="us.meta.llama3-2-90b-instruct-v1:0",
+                modelId=model_name if model_name else LLAMA_MAX_MODEL,
                 messages=messages,
                 inferenceConfig=inference_config
             )
