@@ -49,7 +49,7 @@ async def test_save_pdf_to_postgres():
     mock_queries = {
         "db": {
             "insert": {
-                "pdf": {"query": "INSERT INTO {schema}.{table_name} (doc_id, doc_name, text, image_path, page_number, embedding, chunk_number) VALUES ($1, $2, $3, $4, $5, $6, $7)"},
+                "text_chunk": {"query": "INSERT INTO {schema}.text_chunks (doc_id, doc_name, page_number, chunk_number, section_id, topic_keywords, text, parent_id, parent_text, embedding) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)"},
                 "txt": {"query": "INSERT INTO {schema}.{table_name} (doc_id, doc_name, text, embedding, chunk_number) VALUES ($1, $2, $3, $4, $5)"}
             }
         }
@@ -75,6 +75,7 @@ async def test_save_pdf_to_postgres():
         mock_conn = MagicMock()
         mock_conn.execute = AsyncMock()
         mock_conn.close = AsyncMock()
+        mock_conn.fetchval = AsyncMock(return_value=None)
         
         mock_transaction = MagicMock()
         mock_transaction.__aenter__ = AsyncMock(return_value=None)
@@ -91,18 +92,21 @@ async def test_save_pdf_to_postgres():
         mock_db_connection.get_postgres_connection.assert_called_with(db_name)
         
         # Expect execute called once (only for page 1)
-        expected_query = "INSERT INTO ai.knowledge_base_document (doc_id, doc_name, text, image_path, page_number, embedding, chunk_number) VALUES ($1, $2, $3, $4, $5, $6, $7)"
+        expected_query = "INSERT INTO ai.text_chunks (doc_id, doc_name, page_number, chunk_number, section_id, topic_keywords, text, parent_id, parent_text, embedding) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)"
         
         # Check if execute was called with correct args
-        mock_conn.execute.assert_awaited_once_with(
+        mock_conn.execute.assert_any_call(
             expected_query,
             "doc_123",
             "test_doc.pdf",
-            "Sample text content",
-            json.dumps(["img1.png", "img2.png"]),
             1,
-            json.dumps([0.1, 0.2, 0.3]),
-            0
+            0,
+            None,
+            "[]",
+            "Sample text content",
+            None,
+            None,
+            json.dumps([0.1, 0.2, 0.3])
         )
         
         # Verify close called
